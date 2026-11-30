@@ -305,7 +305,7 @@
             try
               let
                   headers $ auth-headers
-                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets) (%:: shared/HttpMethod :post) headers
+                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets) (shared/HttpMethod :post) headers
                     Some $ contract/expect-string |body $ js/JSON.stringify
                       js-object $ :content content
                 match request
@@ -401,7 +401,7 @@
             try
               let
                   headers $ auth-headers
-                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets) (%:: shared/HttpMethod :get) headers None
+                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets) (shared/HttpMethod :get) headers None
                 match request
                   (:ok response)
                     do
@@ -434,7 +434,7 @@
                   headers $ shared/headers-create
                 shared/headers-set! headers |Content-Type |application/json
                 let
-                    request $ js-await $ shared/fetch-request (str api-base |/api/auth/login) (%:: shared/HttpMethod :post) headers
+                    request $ js-await $ shared/fetch-request (str api-base |/api/auth/login) (shared/HttpMethod :post) headers
                       Some $ contract/expect-string |body $ js/JSON.stringify
                         js-object (:username username) (:password password)
                   match request
@@ -512,7 +512,7 @@
             try
               let
                   headers $ auth-headers
-                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets/ id) (%:: shared/HttpMethod :delete) headers None
+                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets/ id) (shared/HttpMethod :delete) headers None
                 match request
                   (:ok response)
                     do
