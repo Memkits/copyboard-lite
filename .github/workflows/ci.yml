@@ -49,6 +49,7 @@ jobs:
         with:
           tools: calcit,caps
           caps-version: "0.1.2"
+          deps-file: deps.cirru
       - name: Check and build frontend
         run: |
           set -euo pipefail
