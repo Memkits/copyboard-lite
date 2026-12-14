@@ -10,7 +10,7 @@
     "build": "yarn compile && vite build"
   },
   "devDependencies": {
-    "@calcit/procs": "0.61.0",
+    "@calcit/procs": "0.62.0-rc.1",
     "vite": "8.3.1"
   },
   "dependencies": {
