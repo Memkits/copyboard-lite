@@ -38,8 +38,17 @@
                     :class-name $ str-spaced css/textarea |composer-input
                     :aria-label "|添加到剪贴板"
                     :on-input $ fn (e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn *dispatch-op (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       d! $ app.schema/Op :draft $ event-value e
+                      , &unit
                     :on-keydown $ fn (e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn *dispatch-op (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       let
                           info $ keyboard-info e
                         when
@@ -47,6 +56,7 @@
                             = |Enter $ :key info
                             or (:meta? info) (:ctrl? info)
                           d! $ app.schema/Op :submit
+                      , &unit
                   div
                     {} $ :class-name |composer-actions
                     span $ {} $ :inner-text "|⌘ / Ctrl + Enter"
@@ -122,7 +132,12 @@
                   :placeholder "|输入用户名"
                   :class-name css/input
                   :on-input $ fn (e d!)
+                    hint-fn $ Fn respo.schema/RespoEvent
+                      Fn *dispatch-op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
                     d! $ app.schema/Op :username $ event-value e
+                    , &unit
                 create-element :label $ {} (:for |password) (:inner-text "|密码")
                 input $ {} (:id |password) (:type |password)
                   :value $ :password store
@@ -130,11 +145,21 @@
                   :placeholder "|输入密码"
                   :class-name css/input
                   :on-input $ fn (e d!)
+                    hint-fn $ Fn respo.schema/RespoEvent
+                      Fn *dispatch-op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
                     d! $ app.schema/Op :password $ event-value e
+                    , &unit
                   :on-keydown $ fn (e d!)
+                    hint-fn $ Fn respo.schema/RespoEvent
+                      Fn *dispatch-op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
                     when
                       = |Enter $ :key $ keyboard-info e
                       d! $ app.schema/Op :login
+                    , &unit
                 comp-button "|登录" $ opts ButtonOptions :kind :primary :class-name |login-submit :on-click $ fn (_e d!)
                   hint-fn $ Fn respo.schema/RespoEvent
                     Fn *dispatch-op (-> Unit) (:features :io :state)
@@ -161,9 +186,14 @@
                       and long? $ not expanded?
                       , "|点击展开" |
                     :on-click $ fn (_e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn *dispatch-op (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       when
                         and long? $ not expanded?
                         d! $ app.schema/Op :toggle-expand id
+                      , &unit
                   p ({})
                     if (.some? link)
                       a $ {}
@@ -177,7 +207,7 @@
                   create-element :time $ {} $ :inner-text
                     shared/date-local-string $ shared/date-from-ms $ :created-at snippet
                   if long?
-                    comp-button (if expanded? "|收起" "|展开")
+                    Some $ comp-button (if expanded? "|收起" "|展开")
                       opts ButtonOptions :class-name |btn-sm :on-click $ fn (_e d!)
                         hint-fn $ Fn respo.schema/RespoEvent
                           Fn *dispatch-op (-> Unit) (:features :io :state)
@@ -185,7 +215,7 @@
                           :features :io :state
                         d! $ app.schema/Op :toggle-expand id
                         , &unit
-                    span $ {}
+                    , None
                   comp-button "|复制" $ opts ButtonOptions :class-name |btn-sm :on-click $ fn (_e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
@@ -213,8 +243,8 @@
                   not $ candidate .includes? "| "
                   not $ candidate .includes? "|\t"
                   = 1 $ .len $ candidate .split-lines
-                try
-                  let
+                match
+                  try-js $ let
                       url $ shared/url-snapshot $ shared/url-create candidate candidate
                     if
                       and
@@ -224,7 +254,8 @@
                           = |http: $ url :protocol
                       Some $ url :href
                       , None
-                  fn (_error) None
+                  (:ok value) value
+                  (:err _error) None
                 , None
           :examples $ []
           :schema $ quote $ Fn String
@@ -302,10 +333,10 @@
           :schema $ quote $ Fn String (-> Unit) (:features :state)
         'create-snippet! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-snippet! (content) (hint-fn Async)
-            try
-              let
+            match
+              try-js $ let
                   headers $ auth-headers
-                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets) (shared/HttpMethod :post) headers
+                  request $ calcit.js/js-await $ shared/fetch-request (str api-base |/api/snippets) (shared/HttpMethod :post) headers
                     Some $ contract/expect-string |body $ js/JSON.stringify
                       js-object $ :content content
                 match request
@@ -314,7 +345,7 @@
                       store-renewed-token! $ shared/headers-get (response :headers) |x-copyboard-token
                       if (response :ok?)
                         let
-                            created-result $ js-await $ shared/response-json response
+                            created-result $ calcit.js/js-await $ shared/response-json response
                           match created-result
                             (:ok created)
                               let
@@ -329,8 +360,10 @@
                             (:err error) (raise error)
                         handle-response-failure! (response :status) "|保存失败"
                   (:err error) (raise error)
-              fn (error) (shared/console-error! |Failed-to-create-snippet)
-                set-status! "|保存失败" $ StatusKind :error
+              (:ok _) &unit
+              (:err _error)
+                do (shared/console-error! |Failed-to-create-snippet)
+                  set-status! "|保存失败" $ StatusKind :error
           :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :js-ffi :state) (:async)
         'decode-snippet $ %{} 'CodeEntry
@@ -398,17 +431,17 @@
           :schema $ quote $ Fn Number String (-> Unit) (:features :state)
         'load-snippets! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-snippets! () (hint-fn Async)
-            try
-              let
+            match
+              try-js $ let
                   headers $ auth-headers
-                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets) (shared/HttpMethod :get) headers None
+                  request $ calcit.js/js-await $ shared/fetch-request (str api-base |/api/snippets) (shared/HttpMethod :get) headers None
                 match request
                   (:ok response)
                     do
                       store-renewed-token! $ shared/headers-get (response :headers) |x-copyboard-token
                       if (response :ok?)
                         let
-                            snippets-result $ js-await $ shared/response-json response
+                            snippets-result $ calcit.js/js-await $ shared/response-json response
                           match snippets-result
                             (:ok snippets)
                               let
@@ -421,20 +454,22 @@
                             (:err error) (raise error)
                         handle-response-failure! (response :status) "|加载失败"
                   (:err error) (raise error)
-              fn (error) (shared/console-error! |Failed-to-load-snippets)
-                set-status! "|连接失败" $ StatusKind :error
+              (:ok _) &unit
+              (:err _error)
+                do (shared/console-error! |Failed-to-load-snippets)
+                  set-status! "|连接失败" $ StatusKind :error
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state) (:async)
         'login! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn login! () (hint-fn Async)
-            try
-              let
+            match
+              try-js $ let
                   username $ :username @*store
                   password $ :password @*store
                   headers $ shared/headers-create
                 shared/headers-set! headers |Content-Type |application/json
                 let
-                    request $ js-await $ shared/fetch-request (str api-base |/api/auth/login) (shared/HttpMethod :post) headers
+                    request $ calcit.js/js-await $ shared/fetch-request (str api-base |/api/auth/login) (shared/HttpMethod :post) headers
                       Some $ contract/expect-string |body $ js/JSON.stringify
                         js-object (:username username) (:password password)
                   match request
@@ -443,7 +478,7 @@
                         store-renewed-token! $ shared/headers-get (response :headers) |x-copyboard-token
                         if (response :ok?)
                           let
-                              data-result $ js-await $ shared/response-json response
+                              data-result $ calcit.js/js-await $ shared/response-json response
                             match data-result
                               (:ok data)
                                 let
@@ -455,14 +490,16 @@
                                     hint-fn $ Fn schema/Store $ -> schema/Store
                                     .assoc store :password |
                                   set-status! "|正在同步" $ StatusKind :online
-                                  js-await $ load-snippets!
+                                  calcit.js/js-await $ load-snippets!
                                   focus-composer!
                               (:err error) (raise error)
                           do (logout!)
                             set-status! "|登录失败" $ StatusKind :error
                     (:err error) (raise error)
-              fn (error) (shared/console-error! |Failed-to-login)
-                set-status! "|登录失败" $ StatusKind :error
+              (:ok _) &unit
+              (:err _error)
+                do (shared/console-error! |Failed-to-login)
+                  set-status! "|登录失败" $ StatusKind :error
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state) (:async)
         'logout! $ %{} 'CodeEntry (:doc |)
@@ -509,20 +546,22 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'remove-snippet! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn remove-snippet! (id) (hint-fn Async)
-            try
-              let
+            match
+              try-js $ let
                   headers $ auth-headers
-                  request $ js-await $ shared/fetch-request (str api-base |/api/snippets/ id) (shared/HttpMethod :delete) headers None
+                  request $ calcit.js/js-await $ shared/fetch-request (str api-base |/api/snippets/ id) (shared/HttpMethod :delete) headers None
                 match request
                   (:ok response)
                     do
                       store-renewed-token! $ shared/headers-get (response :headers) |x-copyboard-token
                       if (response :ok?)
-                        js-await $ load-snippets!
+                        calcit.js/js-await $ load-snippets!
                         handle-response-failure! (response :status) "|删除失败"
                   (:err error) (raise error)
-              fn (error) (shared/console-error! |Failed-to-remove-snippet)
-                set-status! "|删除失败" $ StatusKind :error
+              (:ok _) &unit
+              (:err _error)
+                do (shared/console-error! |Failed-to-remove-snippet)
+                  set-status! "|删除失败" $ StatusKind :error
           :examples $ []
           :schema $ quote $ Fn Number (-> Unit) (:features :js-ffi :state) (:async)
         'render-app! $ %{} 'CodeEntry (:doc |)
