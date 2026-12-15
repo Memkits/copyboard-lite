@@ -330,7 +330,7 @@
           :code $ quote $ defn copy-content! (content) (browser/clipboard-write-text! content)
             set-status! "|已复制" $ StatusKind :online
           :examples $ []
-          :schema $ quote $ Fn String (-> Unit) (:features :state)
+          :schema $ quote $ Fn String (-> Unit) (:features :io :state)
         'create-snippet! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-snippet! (content) (hint-fn Async)
             match
@@ -355,6 +355,7 @@
                                   -> store
                                     .assoc :snippets $ prepend (:snippets store) snippet
                                     .assoc :draft |
+                                render-app!
                                 focus-composer!
                                 set-status! "|已保存" $ StatusKind :online
                             (:err error) (raise error)
@@ -365,7 +366,7 @@
                 do (shared/console-error! |Failed-to-create-snippet)
                   set-status! "|保存失败" $ StatusKind :error
           :examples $ []
-          :schema $ quote $ Fn String (-> Unit) (:features :js-ffi :state) (:async)
+          :schema $ quote $ Fn String (-> Unit) (:features :io :js-ffi :state) (:async)
         'decode-snippet $ %{} 'CodeEntry
           :doc "|Validate one snippet object from the backend JSON."
           :code $ quote $ defn decode-snippet (raw-snippet)
@@ -407,10 +408,12 @@
                   load-snippets!
               (:remove id) (remove-snippet! id)
               (:copy content) (copy-content! content)
-              _ $ reset! *store $ updater @*store op
+              _ $ do
+                reset! *store $ updater @*store op
+                render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :state)
         'focus-composer! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn focus-composer! ()
             match (browser/query-selector |#content)
@@ -428,7 +431,7 @@
             if (= 401 status) (logout!)
               set-status! label $ StatusKind :error
           :examples $ []
-          :schema $ quote $ Fn Number String (-> Unit) (:features :state)
+          :schema $ quote $ Fn Number String (-> Unit) (:features :io :state)
         'load-snippets! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-snippets! () (hint-fn Async)
             match
@@ -459,7 +462,7 @@
                 do (shared/console-error! |Failed-to-load-snippets)
                   set-status! "|连接失败" $ StatusKind :error
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state) (:async)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state) (:async)
         'login! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn login! () (hint-fn Async)
             match
@@ -501,7 +504,7 @@
                 do (shared/console-error! |Failed-to-login)
                   set-status! "|登录失败" $ StatusKind :error
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state) (:async)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state) (:async)
         'logout! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn logout! () (browser/storage-remove! |copyboard-lite-token) (browser/storage-remove! |copyboard-lite-user)
             swap! *store $ fn (store)
@@ -511,11 +514,12 @@
                 .assoc :expanded $ #{}
                 .assoc :status "|请登录"
                 .assoc :status-kind $ StatusKind :idle
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (watch-store!) (render-app!) (wire-events!)
+          :code $ quote $ defn main! () (render-app!) (wire-events!)
             if
               .some? $ get-token
               do
@@ -539,9 +543,9 @@
                 _ &unit
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'reload! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn reload! () (remove-watch! *store :render) (clear-cache!) (watch-store!) (render-app!) (println |Copyboard-Lite-reloaded)
+          :code $ quote $ defn reload! () (clear-cache!) (render-app!) (println |Copyboard-Lite-reloaded)
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'remove-snippet! $ %{} 'CodeEntry (:doc |)
@@ -563,7 +567,7 @@
                 do (shared/console-error! |Failed-to-remove-snippet)
                   set-status! "|删除失败" $ StatusKind :error
           :examples $ []
-          :schema $ quote $ Fn Number (-> Unit) (:features :js-ffi :state) (:async)
+          :schema $ quote $ Fn Number (-> Unit) (:features :io :js-ffi :state) (:async)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             render! (mount-target) (comp-container @*store) dispatch!
@@ -574,9 +578,10 @@
             swap! *store $ fn (store)
               hint-fn $ Fn schema/Store $ -> schema/Store
               -> store (.assoc :status label) (.assoc :status-kind kind)
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn String StatusKind (-> Unit) (:features :state)
+          :schema $ quote $ Fn String StatusKind (-> Unit) (:features :io :state)
         'store-renewed-token! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn store-renewed-token! (token)
             when (.some? token)
@@ -597,14 +602,6 @@
                   create-snippet! content
               , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :state)
-        'watch-store! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn watch-store! ()
-            add-watch! *store :render $ fn (_store _prev)
-              hint-fn $ Fn schema/Store schema/Store (-> Unit) (:features :io :state)
-              render-app!
-              , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'wire-events! $ %{} 'CodeEntry
           :doc "|Refresh when the page comes back; each successful request renews the session token."
@@ -613,7 +610,7 @@
             browser/add-event-listener! |focus $ fn (_event) (refresh-if-active!)
             browser/add-event-listener! |online $ fn (_event) (refresh-if-active!)
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.lite
           :require (js-ffi.browser :as browser) (js-ffi.shared :as shared) (js-ffi.contract :as contract) (app.schema :as schema)
