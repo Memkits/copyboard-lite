@@ -83,10 +83,8 @@
                     {} $ :class-name |snippets
                     for-keyed snippets
                       fn (snippet)
-                        fn-type $ Fn app.schema/Snippet $ -> String
                         str $ :id snippet
                       fn (snippet _idx)
-                        fn-type $ Fn app.schema/Snippet Number $ -> respo.schema/Component
                         comp-snippet snippet $ includes? expanded $ :id snippet
           :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> respo.schema/Component)
