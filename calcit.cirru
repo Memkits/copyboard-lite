@@ -24,7 +24,7 @@
                     {} $ :class-name |account-label
                     strong $ {} $ :inner-text (:user store)
                   comp-button "|退出登录" $ opts ButtonOptions :class-name |btn-sm :on-click $ fn (_e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -38,14 +38,14 @@
                     :class-name $ str-spaced css/textarea |composer-input
                     :aria-label "|添加到剪贴板"
                     :on-input $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn *dispatch-op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
                       d! $ app.schema/Op :draft $ event-value e
                       , &unit
                     :on-keydown $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn *dispatch-op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -61,7 +61,7 @@
                     {} $ :class-name |composer-actions
                     span $ {} $ :inner-text "|⌘ / Ctrl + Enter"
                     comp-button "|保存" $ opts ButtonOptions :kind :primary :on-click $ fn (_e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn *dispatch-op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -71,7 +71,7 @@
                   {} $ :class-name |section-title
                   h2 $ {} $ :inner-text "|最近内容"
                   comp-button "|刷新" $ opts ButtonOptions :class-name |btn-sm :on-click $ fn (_e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -83,10 +83,10 @@
                     {} $ :class-name |snippets
                     for-keyed snippets
                       fn (snippet)
-                        hint-fn $ Fn app.schema/Snippet $ -> String
+                        fn-type $ Fn app.schema/Snippet $ -> String
                         str $ :id snippet
                       fn (snippet _idx)
-                        hint-fn $ Fn app.schema/Snippet Number $ -> respo.schema/Component
+                        fn-type $ Fn app.schema/Snippet Number $ -> respo.schema/Component
                         comp-snippet snippet $ includes? expanded $ :id snippet
           :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> respo.schema/Component)
@@ -132,7 +132,7 @@
                   :placeholder "|输入用户名"
                   :class-name css/input
                   :on-input $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -145,14 +145,14 @@
                   :placeholder "|输入密码"
                   :class-name css/input
                   :on-input $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
                     d! $ app.schema/Op :password $ event-value e
                     , &unit
                   :on-keydown $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -161,7 +161,7 @@
                       d! $ app.schema/Op :login
                     , &unit
                 comp-button "|登录" $ opts ButtonOptions :kind :primary :class-name |login-submit :on-click $ fn (_e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn *dispatch-op (-> Unit) (:features :io :state)
                     -> Unit
                     :features :io :state
@@ -186,7 +186,7 @@
                       and long? $ not expanded?
                       , "|点击展开" |
                     :on-click $ fn (_e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn *dispatch-op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -209,7 +209,7 @@
                   if long?
                     Some $ comp-button (if expanded? "|收起" "|展开")
                       opts ButtonOptions :class-name |btn-sm :on-click $ fn (_e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn *dispatch-op (-> Unit) (:features :io :state)
                           -> Unit
                           :features :io :state
@@ -217,14 +217,14 @@
                         , &unit
                     , None
                   comp-button "|复制" $ opts ButtonOptions :class-name |btn-sm :on-click $ fn (_e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
                     d! $ app.schema/Op :copy content
                     , &unit
                   comp-button "|删除" $ opts ButtonOptions :kind :danger-outline :class-name |btn-sm :on-click $ fn (_e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -332,7 +332,7 @@
           :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :state)
         'create-snippet! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn create-snippet! (content) (hint-fn Async)
+          :code $ quote $ defn create-snippet! (content) (fn-type Async)
             match
               try-js $ let
                   headers $ auth-headers
@@ -351,7 +351,7 @@
                               let
                                   snippet $ decode-snippet created
                                 swap! *store $ fn (store)
-                                  hint-fn $ Fn schema/Store $ -> schema/Store
+                                  fn-type $ Fn schema/Store $ -> schema/Store
                                   -> store
                                     .assoc :snippets $ prepend (:snippets store) snippet
                                     .assoc :draft |
@@ -386,7 +386,7 @@
               .for-each! (checked-snippet-array value)
                 fn (raw-snippet _index _array)
                   swap! *result $ fn (xs)
-                    hint-fn $ Fn (List Snippet)
+                    fn-type $ Fn (List Snippet)
                       -> $ List Snippet
                     append xs $ decode-snippet raw-snippet
                   , &unit
@@ -433,7 +433,7 @@
           :examples $ []
           :schema $ quote $ Fn Number String (-> Unit) (:features :io :state)
         'load-snippets! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn load-snippets! () (hint-fn Async)
+          :code $ quote $ defn load-snippets! () (fn-type Async)
             match
               try-js $ let
                   headers $ auth-headers
@@ -451,7 +451,7 @@
                                   username $ .unwrap-or (browser/storage-get |copyboard-lite-user) |
                                   items $ decode-snippets snippets
                                 swap! *store $ fn (store)
-                                  hint-fn $ Fn schema/Store $ -> schema/Store
+                                  fn-type $ Fn schema/Store $ -> schema/Store
                                   -> store (.assoc :snippets items) (.assoc :logged-in? true) (.assoc :user username)
                                 set-status! "|已同步" $ StatusKind :online
                             (:err error) (raise error)
@@ -464,7 +464,7 @@
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state) (:async)
         'login! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn login! () (hint-fn Async)
+          :code $ quote $ defn login! () (fn-type Async)
             match
               try-js $ let
                   username $ :username @*store
@@ -490,7 +490,7 @@
                                   browser/storage-set! |copyboard-lite-token token
                                   browser/storage-set! |copyboard-lite-user user
                                   swap! *store $ fn (store)
-                                    hint-fn $ Fn schema/Store $ -> schema/Store
+                                    fn-type $ Fn schema/Store $ -> schema/Store
                                     .assoc store :password |
                                   set-status! "|正在同步" $ StatusKind :online
                                   calcit.js/js-await $ load-snippets!
@@ -508,7 +508,7 @@
         'logout! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn logout! () (browser/storage-remove! |copyboard-lite-token) (browser/storage-remove! |copyboard-lite-user)
             swap! *store $ fn (store)
-              hint-fn $ Fn schema/Store $ -> schema/Store
+              fn-type $ Fn schema/Store $ -> schema/Store
               -> store (.assoc :logged-in? false) (.assoc :user |)
                 .assoc :snippets $ []
                 .assoc :expanded $ #{}
@@ -549,7 +549,7 @@
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'remove-snippet! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn remove-snippet! (id) (hint-fn Async)
+          :code $ quote $ defn remove-snippet! (id) (fn-type Async)
             match
               try-js $ let
                   headers $ auth-headers
@@ -576,7 +576,7 @@
         'set-status! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn set-status! (label kind)
             swap! *store $ fn (store)
-              hint-fn $ Fn schema/Store $ -> schema/Store
+              fn-type $ Fn schema/Store $ -> schema/Store
               -> store (.assoc :status label) (.assoc :status-kind kind)
             render-app!
             , &unit
