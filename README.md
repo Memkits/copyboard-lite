@@ -1,5 +1,7 @@
 # Copyboard Lite
 
+在线源码浏览：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/copyboard-lite" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>
+
 一个用于验证 [UnionID](https://github.com/worktools/unionid) 的轻量 Copyboard：Rust/HTTP 后端、Calcit.js 前端，界面参考 `topixim/copyboard`。
 
 后端使用 Rust-shaped 语法（`struct`、`field: Type`、`table name: Type { ... }`）声明 schema 和 migration；当前正式 UnionID/unionid-query 0.9.1 在 `Cargo.toml` 与 `Cargo.lock` 精确锁定，便于重现验证结果。本轮不改后端依赖、源码、协议或数据库。

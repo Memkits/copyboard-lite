@@ -3,9 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.lite/main!) (:mode :js) (:reload-fn 'app.lite/reload!) (:target :browser)
-      :feature-policy $ {}
-      :modules $ [] |js-ffi/ |respo-router.calcit/ |respo.calcit/ |respo-ui.calcit/
+    {} (:init-fn 'app.lite/main!) (:reload-fn 'app.lite/reload!) (:target :browser)
+      :modules $ [] |respo-router.calcit/
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp $ %{} 'FileEntry
@@ -86,7 +85,6 @@
                         str $ :id snippet
                       fn (snippet _idx)
                         comp-snippet snippet $ includes? expanded $ :id snippet
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> respo.schema/Component)
         'comp-container $ %{} 'CodeEntry
           :doc "|Root view: header with sync status, then the login panel or the board."
@@ -109,7 +107,6 @@
                     (:error) "|status error"
                   :inner-text $ :status store
               if (:logged-in? store) (comp-board store) (comp-login store)
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> respo.schema/Component)
         'comp-login $ %{} 'CodeEntry
           :doc "|Login panel. Enter in the password field submits."
@@ -165,7 +162,6 @@
                     :features :io :state
                   d! $ app.schema/Op :login
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> respo.schema/Component)
         'comp-snippet $ %{} 'CodeEntry
           :doc "|One snippet. Long content is clamped to a fixed height; expanding keeps a taller limit and scrolls inside."
@@ -228,7 +224,6 @@
                       :features :io :state
                     d! $ app.schema/Op :remove id
                     , &unit
-          :examples $ []
           :schema $ quote $ Fn app.schema/Snippet Bool (-> respo.schema/Component) (:features :js-ffi)
         'link-href $ %{} 'CodeEntry
           :doc "|Return the normalized URL when the whole content is a single http(s) link."
@@ -255,7 +250,6 @@
                   (:ok value) value
                   (:err _error) None
                 , None
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Option String
             :features :js-ffi
@@ -267,33 +261,29 @@
               >
                 .len $ .split-lines content
                 , 6
-          :examples $ []
           :schema $ quote $ Fn String (-> Bool)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp
-          :require
-            respo.core :refer $ defcomp div span strong p a h1 h2 input textarea list-> create-element <> event-value keyboard-info for-keyed
-            respo-ui.comp :refer $ comp-button
-            respo-ui.schema :refer $ ButtonOptions opts
-            respo-ui.css :as css
-            js-ffi.shared :as shared
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp $ :require
+          respo.core :refer $ defcomp div span strong p a h1 h2 input textarea list-> create-element <> event-value keyboard-info for-keyed
+          respo-ui.comp :refer $ comp-button
+          respo-ui.schema :refer $ ButtonOptions opts
+          respo-ui.css :as css
+          js-ffi.shared :as shared
     'app.lite $ %{} 'FileEntry
       :defs $ {}
         '*store $ %{} 'CodeEntry
           :doc "|Global UI state; every change re-renders through the :render watch."
           :code $ quote $ defref *store schema/store
-          :examples $ []
           :schema $ quote $ Ref schema/Store
-        'SnippetArrayHost $ %{} 'CodeEntry (:doc |)
+        'SnippetArrayHost $ %{} 'CodeEntry
           :code $ quote $ deftrait SnippetArrayHost (:length 'Number)
             .for-each! $ Fn app.lite/SnippetArrayHost
               Fn JsObject Number JsObject $ -> Unit
               -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :for-each! |forEach
           :schema $ quote Trait
-        'api-base $ %{} 'CodeEntry (:doc |)
+        'api-base $ %{} 'CodeEntry
           :code $ quote $ def api-base
             let
                 location $ browser/location-snapshot
@@ -304,9 +294,8 @@
               if
                 and local-host? $ not= environment |prod
                 , |http://127.0.0.1:11030 |https://cp.chenyong.life
-          :examples $ []
           :schema $ quote String
-        'auth-headers $ %{} 'CodeEntry (:doc |)
+        'auth-headers $ %{} 'CodeEntry
           :code $ quote $ defn auth-headers ()
             let
                 token $ .unwrap-or (get-token) |
@@ -314,22 +303,19 @@
               shared/headers-set! headers |Content-Type |application/json
               shared/headers-set! headers |Authorization $ str (shared/decode-uri-component |Bearer%20) token
               , headers
-          :examples $ []
           :schema $ quote $ Fn (-> shared/HeadersHost)
-        'checked-snippet-array $ %{} 'CodeEntry (:doc |)
+        'checked-snippet-array $ %{} 'CodeEntry
           :code $ quote $ defn checked-snippet-array (value)
             if
               contract/expect-bool |Array.isArray $ js/Array.isArray value
               js-cast value 'app.lite/SnippetArrayHost
               raise |Expected-snippets-array
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> SnippetArrayHost) (:features :js-ffi)
-        'copy-content! $ %{} 'CodeEntry (:doc |)
+        'copy-content! $ %{} 'CodeEntry
           :code $ quote $ defn copy-content! (content) (browser/clipboard-write-text! content)
             set-status! "|已复制" $ StatusKind :online
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :state)
-        'create-snippet! $ %{} 'CodeEntry (:doc |)
+        'create-snippet! $ %{} 'CodeEntry
           :code $ quote $ defn create-snippet! (content) (fn-type Async)
             match
               try-js $ let
@@ -363,7 +349,6 @@
               (:err _error)
                 do (shared/console-error! |Failed-to-create-snippet)
                   set-status! "|保存失败" $ StatusKind :error
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :js-ffi :state) (:async)
         'decode-snippet $ %{} 'CodeEntry
           :doc "|Validate one snippet object from the backend JSON."
@@ -374,7 +359,6 @@
                 content $ contract/expect-string |content $ contract/object-field |snippet snippet |content
                 created-at $ contract/expect-number |created_at $ contract/object-field |snippet snippet |created_at
               Snippet :id id :content content :created-at created-at
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> Snippet) (:features :js-ffi)
         'decode-snippets $ %{} 'CodeEntry
           :doc "|Validate the backend snippet array into an immutable list, keeping order."
@@ -389,7 +373,6 @@
                     append xs $ decode-snippet raw-snippet
                   , &unit
               , @*result
-          :examples $ []
           :schema $ quote $ Fn JsObject
             -> $ List Snippet
             :features :js-ffi
@@ -410,27 +393,23 @@
                 reset! *store $ updater @*store op
                 render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :state)
-        'focus-composer! $ %{} 'CodeEntry (:doc |)
+        'focus-composer! $ %{} 'CodeEntry
           :code $ quote $ defn focus-composer! ()
             match (browser/query-selector |#content)
               (:some input) (browser/element-focus! input)
               (:none) &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-        'get-token $ %{} 'CodeEntry (:doc |)
+        'get-token $ %{} 'CodeEntry
           :code $ quote $ defn get-token () (browser/storage-get |copyboard-lite-token)
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Option String
-        'handle-response-failure! $ %{} 'CodeEntry (:doc |)
+        'handle-response-failure! $ %{} 'CodeEntry
           :code $ quote $ defn handle-response-failure! (status label)
             if (= 401 status) (logout!)
               set-status! label $ StatusKind :error
-          :examples $ []
           :schema $ quote $ Fn Number String (-> Unit) (:features :io :state)
-        'load-snippets! $ %{} 'CodeEntry (:doc |)
+        'load-snippets! $ %{} 'CodeEntry
           :code $ quote $ defn load-snippets! () (fn-type Async)
             match
               try-js $ let
@@ -459,9 +438,8 @@
               (:err _error)
                 do (shared/console-error! |Failed-to-load-snippets)
                   set-status! "|连接失败" $ StatusKind :error
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state) (:async)
-        'login! $ %{} 'CodeEntry (:doc |)
+        'login! $ %{} 'CodeEntry
           :code $ quote $ defn login! () (fn-type Async)
             match
               try-js $ let
@@ -501,9 +479,8 @@
               (:err _error)
                 do (shared/console-error! |Failed-to-login)
                   set-status! "|登录失败" $ StatusKind :error
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state) (:async)
-        'logout! $ %{} 'CodeEntry (:doc |)
+        'logout! $ %{} 'CodeEntry
           :code $ quote $ defn logout! () (browser/storage-remove! |copyboard-lite-token) (browser/storage-remove! |copyboard-lite-user)
             swap! *store $ fn (store)
               fn-type $ Fn schema/Store $ -> schema/Store
@@ -514,9 +491,8 @@
                 .assoc :status-kind $ StatusKind :idle
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (render-app!) (wire-events!)
             if
               .some? $ get-token
@@ -525,14 +501,12 @@
                 load-snippets!
               set-status! "|请登录" $ StatusKind :idle
             println |Copyboard-Lite-started
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ defn mount-target ()
             .unwrap $ query-selector |#app
-          :examples $ []
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
-        'refresh-if-active! $ %{} 'CodeEntry (:doc |)
+        'refresh-if-active! $ %{} 'CodeEntry
           :code $ quote $ defn refresh-if-active! ()
             when
               .some? $ get-token
@@ -540,13 +514,11 @@
                 (:visible) (load-snippets!)
                 _ &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (clear-cache!) (render-app!) (println |Copyboard-Lite-reloaded)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'remove-snippet! $ %{} 'CodeEntry (:doc |)
+        'remove-snippet! $ %{} 'CodeEntry
           :code $ quote $ defn remove-snippet! (id) (fn-type Async)
             match
               try-js $ let
@@ -564,30 +536,26 @@
               (:err _error)
                 do (shared/console-error! |Failed-to-remove-snippet)
                   set-status! "|删除失败" $ StatusKind :error
-          :examples $ []
           :schema $ quote $ Fn Number (-> Unit) (:features :io :js-ffi :state) (:async)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render! (mount-target) (comp-container @*store) dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'set-status! $ %{} 'CodeEntry (:doc |)
+        'set-status! $ %{} 'CodeEntry
           :code $ quote $ defn set-status! (label kind)
             swap! *store $ fn (store)
               fn-type $ Fn schema/Store $ -> schema/Store
               -> store (.assoc :status label) (.assoc :status-kind kind)
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn String StatusKind (-> Unit) (:features :io :state)
-        'store-renewed-token! $ %{} 'CodeEntry (:doc |)
+        'store-renewed-token! $ %{} 'CodeEntry
           :code $ quote $ defn store-renewed-token! (token)
             when (.some? token)
               browser/storage-set! |copyboard-lite-token $ .unwrap token
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (Option String) (-> Unit)
-        'submit-content! $ %{} 'CodeEntry (:doc |)
+        'submit-content! $ %{} 'CodeEntry
           :code $ quote $ defn submit-content! ()
             let
                 content $ :draft @*store
@@ -599,7 +567,6 @@
                   set-status! "|保存中" $ StatusKind :online
                   create-snippet! content
               , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'wire-events! $ %{} 'CodeEntry
           :doc "|Refresh when the page comes back; each successful request renews the session token."
@@ -607,47 +574,40 @@
             browser/document-add-event-listener! |visibilitychange $ fn (_event) (refresh-if-active!)
             browser/add-event-listener! |focus $ fn (_event) (refresh-if-active!)
             browser/add-event-listener! |online $ fn (_event) (refresh-if-active!)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.lite
-          :require (js-ffi.browser :as browser) (js-ffi.shared :as shared) (js-ffi.contract :as contract) (app.schema :as schema)
-            app.schema :refer $ Snippet StatusKind
-            app.updater :refer $ updater
-            app.comp :refer $ comp-container
-            respo.core :refer $ render! clear-cache!
-            respo.ffi.browser :refer $ query-selector
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.lite $ :require (js-ffi.browser :as browser) (js-ffi.shared :as shared) (js-ffi.contract :as contract) (app.schema :as schema)
+          app.schema :refer $ Snippet StatusKind
+          app.updater :refer $ updater
+          app.comp :refer $ comp-container
+          respo.core :refer $ render! clear-cache!
+          respo.ffi.browser :refer $ query-selector
     'app.schema $ %{} 'FileEntry
       :defs $ {}
         'Op $ %{} 'CodeEntry
           :doc "|Application operations dispatched from Respo events. Effect ops are handled by app.lite/dispatch! before the pure updater."
           :code $ quote $ defenum Op (:draft String) (:username String) (:password String) (:toggle-expand Number) (:submit) (:login) (:logout) (:refresh) (:remove Number) (:copy String)
-          :examples $ []
           :schema $ quote EnumDef
         'Snippet $ %{} 'CodeEntry
           :doc "|One clipboard item decoded from the backend JSON."
           :code $ quote $ defstruct Snippet (:id Number) (:content String) (:created-at Number)
-          :examples $ []
           :schema $ quote StructDef
-        'StatusKind $ %{} 'CodeEntry (:doc |)
+        'StatusKind $ %{} 'CodeEntry
           :code $ quote $ defenum StatusKind (:idle) (:online) (:error)
-          :examples $ []
           :schema $ quote EnumDef
         'Store $ %{} 'CodeEntry
           :doc "|Whole UI state rendered by app.comp/comp-container."
           :code $ quote $ defstruct Store (:logged-in? Bool) (:user String) (:status String) (:status-kind app.schema/StatusKind) (:draft String) (:username String) (:password String)
             :snippets $ List app.schema/Snippet
             :expanded $ Set Number
-          :examples $ []
           :schema $ quote StructDef
         'store $ %{} 'CodeEntry
           :doc "|Initial store before the saved token is checked."
           :code $ quote $ def store
             Store :logged-in? false :user | :status "|连接中" :status-kind (StatusKind :idle) :draft | :username | :password | :snippets ([]) :expanded $ #{}
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
         %{} 'CodeEntry
@@ -662,7 +622,6 @@
                     expanded $ :expanded store
                   .assoc store :expanded $ if (includes? expanded id) (exclude expanded id) (include expanded id)
               _ store
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op (-> app.schema/Store)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
